@@ -1,0 +1,181 @@
+{
+  "request": {
+    "messageId": "set",
+    "command": "node.set_value",
+    "nodeId": 20,
+    "valueId": {
+      "commandClass": 37,
+      "endpoint": 0,
+      "property": "targetValue"
+    },
+    "value": false
+  },
+  "reply": {
+    "type": "result",
+    "success": true,
+    "messageId": "set",
+    "result": {
+      "result": {
+        "status": 255
+      }
+    }
+  },
+  "events": [
+    {
+      "source": "node",
+      "event": "statistics updated",
+      "nodeId": 20,
+      "statistics": {
+        "commandsTX": 7,
+        "commandsRX": 4,
+        "commandsDroppedRX": 0,
+        "commandsDroppedTX": 0,
+        "timeoutResponse": 0,
+        "rtt": 68.2,
+        "lastSeen": "2026-11-28T23:50:01.710Z",
+        "lwr": {
+          "repeaters": [
+            38
+          ],
+          "protocolDataRate": 3
+        }
+      }
+    },
+    {
+      "source": "node",
+      "event": "statistics updated",
+      "nodeId": 20,
+      "statistics": {
+        "commandsTX": 7,
+        "commandsRX": 4,
+        "commandsDroppedRX": 0,
+        "commandsDroppedTX": 0,
+        "timeoutResponse": 0,
+        "rtt": 63.5,
+        "lastSeen": "2026-11-28T23:50:13.117Z",
+        "lwr": {
+          "repeaters": [
+            38
+          ],
+          "protocolDataRate": 3
+        }
+      }
+    },
+    {
+      "source": "node",
+      "event": "value updated",
+      "nodeId": 20,
+      "args": {
+        "commandClassName": "Binary Switch",
+        "commandClass": 37,
+        "endpoint": 0,
+        "property": "targetValue",
+        "newValue": false,
+        "prevValue": true,
+        "propertyName": "targetValue"
+      }
+    },
+    {
+      "source": "node",
+      "event": "value updated",
+      "nodeId": 20,
+      "args": {
+        "commandClassName": "Binary Switch",
+        "commandClass": 37,
+        "endpoint": 0,
+        "property": "currentValue",
+        "newValue": false,
+        "prevValue": true,
+        "propertyName": "currentValue"
+      }
+    },
+    {
+      "source": "node",
+      "event": "value updated",
+      "nodeId": 20,
+      "args": {
+        "commandClassName": "Binary Switch",
+        "commandClass": 37,
+        "endpoint": 0,
+        "property": "duration",
+        "newValue": {
+          "value": 0,
+          "unit": "seconds"
+        },
+        "prevValue": {
+          "value": 0,
+          "unit": "seconds"
+        },
+        "propertyName": "duration"
+      }
+    },
+    {
+      "source": "node",
+      "event": "value updated",
+      "nodeId": 20,
+      "args": {
+        "commandClassName": "Binary Switch",
+        "commandClass": 37,
+        "endpoint": 0,
+        "property": "targetValue",
+        "newValue": false,
+        "prevValue": false,
+        "propertyName": "targetValue"
+      }
+    },
+    {
+      "source": "node",
+      "event": "value updated",
+      "nodeId": 20,
+      "args": {
+        "commandClassName": "Binary Switch",
+        "commandClass": 37,
+        "endpoint": 0,
+        "property": "currentValue",
+        "newValue": false,
+        "prevValue": false,
+        "propertyName": "currentValue"
+      }
+    },
+    {
+      "source": "node",
+      "event": "statistics updated",
+      "nodeId": 20,
+      "statistics": {
+        "commandsTX": 7,
+        "commandsRX": 6,
+        "commandsDroppedRX": 0,
+        "commandsDroppedTX": 0,
+        "timeoutResponse": 0,
+        "rtt": 63.5,
+        "lastSeen": "2026-11-28T23:50:13.582Z",
+        "lwr": {
+          "repeaters": [
+            38
+          ],
+          "protocolDataRate": 3
+        }
+      }
+    },
+    {
+      "source": "node",
+      "event": "statistics updated",
+      "nodeId": 20,
+      "statistics": {
+        "commandsTX": 8,
+        "commandsRX": 6,
+        "commandsDroppedRX": 0,
+        "commandsDroppedTX": 0,
+        "timeoutResponse": 0,
+        "rtt": 69.6,
+        "lastSeen": "2026-11-28T23:50:13.680Z",
+        "lwr": {
+          "repeaters": [
+            38
+          ],
+          "protocolDataRate": 3
+        }
+      }
+    }
+  ]
+}

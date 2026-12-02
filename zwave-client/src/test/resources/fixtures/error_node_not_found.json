@@ -1,0 +1,10 @@
+{
+  "type": "result",
+  "success": false,
+  "messageId": "error_node_not_found",
+  "errorCode": "node_not_found",
+  "message": "",
+  "args": {
+    "nodeId": 999
+  }
+}

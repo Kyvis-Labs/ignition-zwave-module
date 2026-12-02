@@ -1,0 +1,8 @@
+<html>
+<body>
+<h1>Z-Wave JS Tag Provider</h1>
+<p>Connects to <a href="https://github.com/zwave-js/zwave-js-server">Z-Wave JS Server</a>, the websocket API built into zwave-js-ui (default port 3000), and exposes Z-Wave nodes as Ignition tags. Unlike the MQTT route, it receives the full network state on every connect.</p>
+<p>To use it, enable the WS Server in zwave-js-ui (Settings &gt; Home Assistant &gt; WS Server), then create a realtime tag provider of type <b>Z-Wave JS Server</b> with the server URL, for example <code>ws://192.168.1.10:3000</code>.</p>
+<p>The full manual, covering settings, the tag tree, writes, <code>system.zwave.*</code> scripting and troubleshooting, is at <a href="https://github.com/Kyvis-Labs/ignition-zwave-module#readme">github.com/Kyvis-Labs/ignition-zwave-module</a>.</p>
+</body>
+</html>

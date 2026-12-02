@@ -1,0 +1,8 @@
+{
+  "type": "result",
+  "success": true,
+  "messageId": "get_value_timestamp",
+  "result": {
+    "timestamp": 1764791352700
+  }
+}

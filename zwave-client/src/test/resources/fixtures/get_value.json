@@ -1,0 +1,8 @@
+{
+  "type": "result",
+  "success": true,
+  "messageId": "get_value",
+  "result": {
+    "value": 0
+  }
+}

@@ -1,0 +1,35 @@
+# Maven build output
+target/
+*.class
+
+# IDE files
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Ignition module build artifacts
+*.modl
+
+# Plans
+plans/
+
+# Claude Code
+.claude/
+
+# Local notes, not published
+CLAUDE.md
+PLAN.md
+docs/
