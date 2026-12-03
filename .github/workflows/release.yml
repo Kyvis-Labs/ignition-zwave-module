@@ -61,11 +61,13 @@ jobs:
           mkdir dist
           f=zwave-tag-provider-build/target/Z-Wave-JS-Tag-Provider.modl
           unzip -l "$f" | grep -q signatures.properties || { echo "::error::$f has no signatures"; exit 1; }
-          unzip -p "$f" module.xml | grep -q "<version>$VERSION\." || { echo "::error::module version is not $VERSION"; exit 1; }
-          cp "$f" "dist/Z-Wave-JS-Tag-Provider-$VERSION.modl"
+          full=$(unzip -p "$f" module.xml | sed -n 's:.*<version>\(.*\)</version>.*:\1:p' | head -1)
+          [[ "$full" =~ ^${VERSION//./\\.}\.[0-9]{10}$ ]] || { echo "::error::module version $full is not $VERSION.yyyyMMddHH"; exit 1; }
+          echo "FULL_VERSION=$full" >> "$GITHUB_ENV"
+          cp "$f" "dist/Z-Wave-JS-Tag-Provider-$full.modl"
           cd dist && sha256sum *.modl > SHA256SUMS
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$TAG" dist/*.modl dist/SHA256SUMS --verify-tag --generate-notes
+        run: gh release create "$TAG" dist/*.modl dist/SHA256SUMS --verify-tag --generate-notes --title "v$FULL_VERSION"
