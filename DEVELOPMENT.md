@@ -6,13 +6,13 @@ How to build, test, deploy and release the module. For what the module does and 
 
 | Tool | Version | Notes |
 |---|---|---|
-| JDK | 17 | The release workflow uses Temurin 17. |
+| JDK | 25 | `main` targets Java 25 / Ignition 2027.2 (the `8.3` branch uses Temurin 17). |
 | Maven | 3.x | |
-| Ignition SDK | 8.3.9 | Pulled by Maven from Inductive Automation's Nexus repositories (`nexus.inductiveautomation.com`), which `pom.xml` configures. The first build needs network access to them. |
+| Ignition SDK | 2027.2.0-beta4 | Pulled by Maven from Inductive Automation's Nexus repositories (`nexus.inductiveautomation.com`), which `pom.xml` configures (including `inductiveautomation-beta`). The first build needs network access to them. |
 | `unzip` | any | `scripts/build.sh` uses it to check the module's contents. |
 | Node.js | 22+ | Only for the fixture capture scripts in `tools/` (they use the built-in `WebSocket`). |
 
-The SDK is pinned to the oldest gateway the module must run on, 8.3.9 (`ignition-platform-version` in `pom.xml`). `requiredIgnitionVersion` is a floor, so a module built against 8.3.9 runs on later 8.3 releases. Don't raise it without a reason.
+The SDK targets Ignition 2027.2 (`ignition-sdk-version` = `2027.2.0-beta4`, `requiredIgnitionVersion` = `2027.2.0`). `requiredIgnitionVersion` is a floor, so a module built against 2027.2.0 runs on later 2027.2 releases. Ignition 8.3 builds live on the `8.3` branch (SDK 8.3.9, Java 17).
 
 ## Modules
 
@@ -142,13 +142,22 @@ The module version is `${module-base-version}.${maven.build.timestamp}`, for exa
 
 ## Releasing
 
-1. Make sure `main` builds and the tests pass.
-2. Bump `module-base-version` in `pom.xml` to the release version and commit.
-3. Push a tag `vX.Y.Z`:
+Two release tracks are maintained in parallel:
+
+| Branch | Ignition target | JDK | Tag series | GitHub release title |
+|---|---|---|---|---|
+| `main` | 2027.2+ | 25 | `v0.4.x` | `v0.4.x.<timestamp> (Ignition 2027.2)` |
+| `8.3` | 8.3.9+ | 17 | `v0.3.x` | `v0.3.x.<timestamp> (Ignition 8.3)` (`--latest=false`) |
+
+For each branch being released:
+
+1. Make sure the branch builds and the tests pass.
+2. Bump `module-base-version` in `pom.xml` to the release version and merge to the target branch (`main` or `8.3`).
+3. Push a tag `vX.Y.Z` on that branch:
 
    ```sh
-   git tag v0.3.2
-   git push origin v0.3.2
+   git tag v0.4.1
+   git push origin v0.4.1
    ```
 
 `.github/workflows/release.yml` then:
@@ -157,8 +166,8 @@ The module version is `${module-base-version}.${maven.build.timestamp}`, for exa
 2. Builds and runs the tests with `module-base-version` set to the tag's version, before the signing key is on the runner.
 3. Writes the key from the `release` environment's secrets `ZWAVE_SIGNING_PFX_BASE64` and `ZWAVE_SIGNING_PASSWORD`, and exports the certificate with `keytool`.
 4. Builds the signed module with `scripts/build.sh -DskipTests`, then deletes the key.
-5. Checks the module is signed and its version matches the tag.
-6. Publishes a GitHub release with `Z-Wave-JS-Tag-Provider-X.Y.Z.modl` and `SHA256SUMS`.
+5. Checks the module is signed, verifies its version matches the tag, and reads `requiredIgnitionVersion` from `module.xml`.
+6. Publishes a GitHub release titled `v<full version> (Ignition <line>)` with `Z-Wave-JS-Tag-Provider-<full version>-ignition-<line>.modl` and `SHA256SUMS`.
 
 `tools/set-release-secrets.sh` sets the two secrets from the key files in `SIGNING_DIR`, using `gh`. Run it yourself; it reads the password.
 
