@@ -16,8 +16,8 @@
     </modules>
 
     <properties>
-        <ignition-platform-version>8.3.9</ignition-platform-version>
-        <ignition-sdk-version>${ignition-platform-version}</ignition-sdk-version>
+        <ignition-platform-version>2027.2.0</ignition-platform-version>
+        <ignition-sdk-version>2027.2.0-beta4</ignition-sdk-version>
         <zwave-client-version>0.1.0</zwave-client-version>
         <!-- yyyyMMddHH and NOT finer. Ignition parses every version segment as an int
          (common.model.Version), so a yyyyMMddHHmm stamp like 202610110745 overflows
@@ -26,7 +26,7 @@
          (2026101107) fits. Two builds in the same hour therefore share a version:
          bump module-base-version when you need to tell redeploys apart. -->
         <maven.build.timestamp.format>yyyyMMddHH</maven.build.timestamp.format>
-        <module-base-version>0.3.1</module-base-version>
+        <module-base-version>0.4.0</module-base-version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
@@ -49,6 +49,17 @@
         <repository>
             <id>ia-releases</id>
             <url>https://nexus.inductiveautomation.com/repository/inductiveautomation-releases</url>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+            </releases>
+        </repository>
+        <repository>
+            <id>ia-beta</id>
+            <url>https://nexus.inductiveautomation.com/repository/inductiveautomation-beta</url>
             <snapshots>
                 <enabled>false</enabled>
             </snapshots>

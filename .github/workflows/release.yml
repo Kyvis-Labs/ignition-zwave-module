@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "25"
 
       # Before the key exists on this runner, so nothing the build pulls in ever sees it.
       - name: Build and test
