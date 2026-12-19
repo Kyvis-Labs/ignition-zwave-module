@@ -68,7 +68,7 @@ jobs:
           [ -n "$line" ] || { echo "::error::requiredignitionversion missing from module.xml"; exit 1; }
           echo "FULL_VERSION=$full" >> "$GITHUB_ENV"
           echo "IGNITION_LINE=$line" >> "$GITHUB_ENV"
-          cp "$f" "dist/Z-Wave-JS-Tag-Provider-$full-ignition-$line.modl"
+          cp "$f" "dist/Z-Wave-JS-Tag-Provider-$full.modl"
           cd dist && sha256sum *.modl > SHA256SUMS
 
       - name: Publish release
