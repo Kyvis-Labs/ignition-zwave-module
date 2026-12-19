@@ -28,6 +28,7 @@ import com.inductiveautomation.ignition.common.tags.config.EditRights;
 import com.inductiveautomation.ignition.common.tags.config.TagConfiguration;
 import com.inductiveautomation.ignition.common.tags.config.TagConfigurationModel;
 import com.inductiveautomation.ignition.common.tags.config.TagGroupConfiguration;
+import com.inductiveautomation.ignition.common.tags.config.model.TagConfigQuery;
 import com.inductiveautomation.ignition.common.tags.config.model.TagReference;
 import com.inductiveautomation.ignition.common.tags.config.model.TagReferenceQuery;
 import com.inductiveautomation.ignition.common.tags.config.properties.WellKnownTagProps;
@@ -36,6 +37,7 @@ import com.inductiveautomation.ignition.common.tags.model.SecurityContext;
 import com.inductiveautomation.ignition.common.tags.model.TagPath;
 import com.inductiveautomation.ignition.common.tags.model.TagProviderInformation;
 import com.inductiveautomation.ignition.common.tags.model.TagProviderProps;
+import com.inductiveautomation.ignition.common.tags.model.WriteResult;
 import com.inductiveautomation.ignition.common.tags.model.event.TagChangeEvent;
 import com.inductiveautomation.ignition.common.tags.query.TagQueryFilter;
 import com.inductiveautomation.ignition.common.tags.status.TagDiagnostics;
@@ -307,24 +309,28 @@ class ZWaveTagProvider implements GatewayTagProvider, ZWaveListener {
     }
 
     @Override
-    public CompletableFuture<List<QualityCode>> writeAsync(
+    public CompletableFuture<List<WriteResult>> writeAsync(
             List<TagPath> paths, List<QualifiedValue> values, SecurityContext securityContext) {
-        List<CompletableFuture<QualityCode>> results = new ArrayList<>(paths.size());
+        List<CompletableFuture<WriteResult>> results = new ArrayList<>(paths.size());
         for (int i = 0; i < paths.size(); i++) {
             TagPath p = paths.get(i);
             Property<?> prop = p.getProperty();
             if (prop != null && !"value".equals(prop.getName())) {
-                results.add(CompletableFuture.completedFuture(QualityCode.Bad_ReadOnly));
+                results.add(CompletableFuture.completedFuture(WriteResult.onlyQuality(QualityCode.Bad_ReadOnly)));
                 continue;
             }
+            String path = pathOf(p);
+            TagStore.Entry entry = store.get(path);
+            QualifiedValue previous = entry != null && !entry.folder ? entry.value : null;
             CompletableFuture<QualityCode> f;
             try {
-                f = writer.write(pathOf(p), values.get(i).getValue());
+                f = writer.write(path, values.get(i).getValue());
             } catch (RuntimeException e) {
                 logger.warn("Write to {} failed", p, e);
                 f = CompletableFuture.completedFuture(QualityCode.Bad_Failure);
             }
-            results.add(f.exceptionally(e -> QualityCode.Bad_Failure));
+            results.add(f.exceptionally(e -> QualityCode.Bad_Failure)
+                    .thenApply(q -> new WriteResult(q, previous)));
         }
         return CompletableFuture.allOf(results.toArray(CompletableFuture[]::new))
                 .thenApply(v -> results.stream().map(CompletableFuture::join).toList());
@@ -436,13 +442,28 @@ class ZWaveTagProvider implements GatewayTagProvider, ZWaveListener {
     }
 
     @Override
-    public CompletableFuture<List<TagConfigurationModel>> getTagConfigsAsync(
-            List<TagPath> paths, boolean recursive, boolean localOnly) {
+    public CompletableFuture<List<TagConfigurationModel>> getTagConfigsAsync(TagConfigQuery query) {
+        List<TagPath> paths = query.tagPaths();
+        boolean recursive = query.recursive();
+        boolean getChildren = query.getChildren();
         List<TagConfigurationModel> out = new ArrayList<>(paths.size());
         for (TagPath p : paths) {
-            BasicTagConfigurationModel m = buildConfig(p, recursive);
-            if (m != null) {
-                out.add(m); // never add null: the tag exporter dereferences every element
+            if (getChildren) {
+                String key = pathOf(p);
+                TagStore.Entry e = store.get(key);
+                if (key.isEmpty() || (e != null && e.folder)) {
+                    for (String child : store.children(key)) {
+                        BasicTagConfigurationModel cm = buildConfig(p.getChildPath(child), recursive);
+                        if (cm != null) {
+                            out.add(cm);
+                        }
+                    }
+                }
+            } else {
+                BasicTagConfigurationModel m = buildConfig(p, recursive);
+                if (m != null) {
+                    out.add(m); // never add null: the tag exporter dereferences every element
+                }
             }
         }
         return CompletableFuture.completedFuture(out);

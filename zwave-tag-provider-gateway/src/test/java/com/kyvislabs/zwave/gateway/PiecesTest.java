@@ -16,6 +16,10 @@ import com.google.gson.JsonPrimitive;
 import com.inductiveautomation.ignition.common.model.values.BasicQualifiedValue;
 import com.inductiveautomation.ignition.common.model.values.QualityCode;
 import com.inductiveautomation.ignition.common.sqltags.model.types.DataType;
+import com.inductiveautomation.ignition.common.tags.config.TagConfigurationModel;
+import com.inductiveautomation.ignition.common.tags.config.model.TagConfigQuery;
+import com.inductiveautomation.ignition.common.tags.model.SecurityContext;
+import com.inductiveautomation.ignition.common.tags.model.WriteResult;
 import com.inductiveautomation.ignition.common.tags.paths.parser.TagPathParser;
 import org.junit.jupiter.api.Test;
 
@@ -103,5 +107,55 @@ class PiecesTest {
         assertTrue(s.projectorOptions().includeConfiguration());
         assertThrows(NumberFormatException.class,
                 () -> new ZWaveTagProviderSettings(null, "5,abc", null, null, null, null).nodeIds());
+    }
+
+    @Test
+    void tagConfigQueryAndWriteResult() throws Exception {
+        var provider = new ZWaveTagProvider(null, "ZWave", ZWaveTagProviderSettings.DEFAULT);
+        provider.projector().started();
+
+        var root = TagPathParser.parse("[ZWave]");
+        var server = TagPathParser.parse("[ZWave]Server");
+
+        List<TagConfigurationModel> selfOnly = provider.getTagConfigsAsync(
+                TagConfigQuery.builder().tagPaths(List.of(server)).recursive(false).getChildren(false).build()).get();
+        assertEquals(1, selfOnly.size());
+        assertEquals("Server", selfOnly.get(0).getName());
+        assertTrue(selfOnly.get(0).getChildren().isEmpty());
+
+        List<TagConfigurationModel> childrenOnly = provider.getTagConfigsAsync(
+                TagConfigQuery.builder().tagPaths(List.of(root)).recursive(false).getChildren(true).build()).get();
+        List<String> rootChildNames = childrenOnly.stream().map(TagConfigurationModel::getName).toList();
+        assertTrue(rootChildNames.contains("Server"));
+        assertTrue(rootChildNames.contains("Commands"));
+        assertTrue(childrenOnly.stream().allMatch(c -> c.getChildren().isEmpty()));
+
+        List<TagConfigurationModel> childrenRecursive = provider.getTagConfigsAsync(
+                TagConfigQuery.builder().tagPaths(List.of(root)).recursive(true).getChildren(true).build()).get();
+        TagConfigurationModel serverChild = childrenRecursive.stream()
+                .filter(c -> "Server".equals(c.getName())).findFirst().orElseThrow();
+        assertFalse(serverChild.getChildren().isEmpty());
+
+        List<TagConfigurationModel> missingChildren = provider.getTagConfigsAsync(
+                TagConfigQuery.builder().tagPaths(List.of(TagPathParser.parse("[ZWave]DoesNotExist")))
+                        .getChildren(true).build()).get();
+        assertTrue(missingChildren.isEmpty());
+
+        var propWrite = provider.writeAsync(
+                List.of(TagPathParser.parse("[ZWave]Server/Connected.EngUnit")),
+                List.of(new BasicQualifiedValue("x")),
+                SecurityContext.emptyContext()).get();
+        assertEquals(1, propWrite.size());
+        assertEquals(QualityCode.Bad_ReadOnly, propWrite.get(0).quality());
+        assertNull(propWrite.get(0).previousValue());
+
+        var valueWrite = provider.writeAsync(
+                List.of(TagPathParser.parse("[ZWave]Server/Connected")),
+                List.of(new BasicQualifiedValue(true)),
+                SecurityContext.emptyContext()).get();
+        assertEquals(1, valueWrite.size());
+        WriteResult wr = valueWrite.get(0);
+        assertEquals(QualityCode.Bad_NotConnected, wr.quality());
+        assertEquals(false, wr.previousValue().getValue());
     }
 }
