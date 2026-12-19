@@ -134,7 +134,7 @@ To upgrade an installed module: bump `module-base-version`, build, copy the new 
 
 ## Version stamps
 
-The module version is `${module-base-version}.${maven.build.timestamp}`, for example `0.3.1.2026120117`.
+The module version is `${module-base-version}.${maven.build.timestamp}`, for example `2027.2.0.2026121904` on `main` and `8.3.0.2026121904` on the `8.3` branch.
 
 - The timestamp format must stay `yyyyMMddHH`. Ignition parses each version segment as an `int`, so a finer stamp such as `yyyyMMddHHmm` overflows and the module fails to load with "Exception parsing module.xml".
 - Two builds in the same hour get the same version. Bump `module-base-version` in the root `pom.xml` to tell redeploys apart.
@@ -146,8 +146,8 @@ Two release tracks are maintained in parallel:
 
 | Branch | Ignition target | JDK | Tag series | GitHub release title |
 |---|---|---|---|---|
-| `main` | 2027.2+ | 25 | `v0.4.x` | `v0.4.x.<timestamp> (Ignition 2027.2)` |
-| `8.3` | 8.3.9+ | 17 | `v0.3.x` | `v0.3.x.<timestamp> (Ignition 8.3)` (`--latest=false`) |
+| `main` | 2027.2+ | 25 | `v2027.2.x` | `v2027.2.x.<timestamp> (Ignition 2027.2)` |
+| `8.3` | 8.3.9+ | 17 | `v8.3.x` | `v8.3.x.<timestamp> (Ignition 8.3)` (`--latest=false`) |
 
 For each branch being released:
 
@@ -156,8 +156,8 @@ For each branch being released:
 3. Push a tag `vX.Y.Z` on that branch:
 
    ```sh
-   git tag v0.4.1
-   git push origin v0.4.1
+   git tag v2027.2.0
+   git push origin v2027.2.0
    ```
 
 `.github/workflows/release.yml` then:
@@ -167,7 +167,7 @@ For each branch being released:
 3. Writes the key from the `release` environment's secrets `ZWAVE_SIGNING_PFX_BASE64` and `ZWAVE_SIGNING_PASSWORD`, and exports the certificate with `keytool`.
 4. Builds the signed module with `scripts/build.sh -DskipTests`, then deletes the key.
 5. Checks the module is signed, verifies its version matches the tag, and reads `requiredIgnitionVersion` from `module.xml`.
-6. Publishes a GitHub release titled `v<full version> (Ignition <line>)` with `Z-Wave-JS-Tag-Provider-<full version>-ignition-<line>.modl` and `SHA256SUMS`.
+6. Publishes a GitHub release titled `v<full version> (Ignition <line>)` with `Z-Wave-JS-Tag-Provider-<full version>.modl` and `SHA256SUMS`.
 
 `tools/set-release-secrets.sh` sets the two secrets from the key files in `SIGNING_DIR`, using `gh`. Run it yourself; it reads the password.
 
