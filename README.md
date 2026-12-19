@@ -1,6 +1,6 @@
 # Z-Wave JS Tag Provider for Ignition
 
-An Ignition 8.3 module (`com.kyvislabs.zwave`) that connects to Z-Wave JS Server and shows every Z-Wave node as tags in an Ignition tag provider.
+An Ignition 8.3 module (`com.kyvislabs.zwave`) that connects to Z-Wave JS Server and shows every Z-Wave node as tags in an Ignition tag provider. Ignition 2027.2+ builds live on the `main` branch (`2027.2.x` releases).
 
 Z-Wave JS Server is the websocket API built into zwave-js-ui (formerly zwavejs2mqtt), the same one Home Assistant uses. The module talks to it directly, with no MQTT broker in between. Every time it connects it receives the full network state, so after a restart of Ignition, zwave-js-ui or the network your tags are complete straight away. Nothing depends on a broker keeping retained messages.
 
@@ -32,7 +32,7 @@ Developers: see [DEVELOPMENT.md](DEVELOPMENT.md) for building, testing and relea
 
 | Item | Requirement |
 |---|---|
-| Ignition | 8.3.9 or later: Standard, Edge, Cloud or Maker Edition. |
+| Ignition | 8.3.9 or later (`8.3.x` releases from this `8.3` branch; for Ignition 2027.2+, use `2027.2.x` releases from `main`): Standard, Edge, Cloud or Maker Edition. |
 | Z-Wave JS Server | Must support API schema 44. Recent zwave-js-ui releases include one (tested with zwave-js-ui 11.8.1: server 3.4.0, driver 15.17.1). |
 | Network | The Ignition gateway must reach the server's websocket port, 3000 by default. |
 
